@@ -1,3 +1,5 @@
+JOUER EN LIGNE  https://vbenji23.github.io/vrai-ou-faux-ctf/
+
 # 📰 Vrai ou Faux — CTF de forensic multimédia
 
 > *« On ne publie rien tant qu'on ne sait pas d'où ça vient. »*
