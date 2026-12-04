@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrai ou Faux — CTF forensic multimédia</title>
+<meta name="description" content="CTF de forensic multimédia : une rédaction doit démasquer des fausses preuves (EXIF, ELA, spectrogramme, PDF).">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="topline">
+    <span>Édition du vendredi 28 novembre 2026</span>
+    <span>Cellule de vérification</span>
+    <span id="score-mini">0 pt</span>
+  </div>
+  <h1>L'Écho de Vallorbe</h1>
+  <p class="motto">Quotidien indépendant de la Vallée — fondé en 1912</p>
+  <nav>
+    <button data-vue="une" class="actif">La Une</button>
+    <button data-vue="dossiers">Les dossiers</button>
+    <button data-vue="labo">Le Labo</button>
+    <button data-vue="tableau">Tableau de bord</button>
+  </nav>
+</header>
+
+<main>
+  <!-- LA UNE -->
+  <section id="vue-une" class="vue actif">
+    <div class="une-grille">
+      <article class="une-principale">
+        <p class="rubrique">Vrai ou Faux</p>
+        <h2>Ardent Chimie : la ville submergée par une vague de « preuves »</h2>
+        <p class="chapo">Depuis 48 heures, un compte anonyme baptisé <b>« Le Corbeau »</b> inonde les réseaux de photos, d'un enregistrement et d'un communiqué officiel qui accusent le maire d'avoir couvert une pollution massive. La rédaction ouvre une cellule de vérification.</p>
+        <p>Vous venez d'être recruté·e comme vérificateur·rice. Votre rédactrice en chef, <b>Hélène Marchal</b>, vous confie quatre pièces à examiner avant bouclage. Elle ne veut ni rumeur ni démenti au doigt mouillé : seulement ce que les fichiers prouvent.</p>
+        <blockquote>« On ne publie rien tant qu'on ne sait pas d'où ça vient. Les fichiers parlent toujours, il faut juste savoir les écouter. »<cite>— Hélène Marchal, rédactrice en chef</cite></blockquote>
+        <button class="gros-bouton" data-vue="dossiers">Ouvrir les dossiers →</button>
+      </article>
+      <aside class="une-encart">
+        <h3>Règles du jeu</h3>
+        <ul>
+          <li>4 dossiers + un verdict final, <b>11 drapeaux</b>.</li>
+          <li>Format des drapeaux : <code>VOF{...}</code></li>
+          <li>Toutes les pièces sont téléchargeables. Analyse-les avec tes propres outils ou avec le Labo de la rédaction.</li>
+          <li>Les indices sont gratuits, mais essaie d'abord sans.</li>
+          <li>La progression est enregistrée dans ton navigateur.</li>
+        </ul>
+        <h3>Boîte à outils conseillée</h3>
+        <ul class="outils">
+          <li>exiftool</li><li>Forensically / FotoForensics</li><li>Audacity / Sonic Visualiser</li><li>pdftotext, qpdf, un éditeur hexa</li><li>CyberChef</li>
+        </ul>
+        <p class="avertissement">Toute ressemblance avec des personnes, entreprises ou villes réelles serait fortuite : tout est fictif.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- DOSSIERS -->
+  <section id="vue-dossiers" class="vue">
+    <div id="liste-dossiers"></div>
+  </section>
+
+  <!-- LABO -->
+  <section id="vue-labo" class="vue">
+    <h2 class="titre-section">Le Labo de la rédaction</h2>
+    <p class="intro-labo">Deux outils maison, entièrement dans ton navigateur. Aucun fichier n'est envoyé nulle part.</p>
+    <div class="labo-grille">
+      <div class="outil">
+        <h3>Analyse du niveau d'erreur (ELA)</h3>
+        <p>Recompresse l'image en JPEG et affiche les écarts amplifiés. Les zones qui n'ont pas le même passé que le reste ressortent.</p>
+        <div class="ctrl">
+          <label>Image : <input type="file" id="ela-fichier" accept="image/*"></label>
+          <button id="ela-piece">Charger poignee.jpg</button>
+        </div>
+        <div class="ctrl">
+          <label>Qualité <input type="range" id="ela-q" min="50" max="98" value="80"><span id="ela-q-v">80</span></label>
+          <label>Amplification <input type="range" id="ela-a" min="1" max="40" value="15"><span id="ela-a-v">15</span></label>
+        </div>
+        <div class="toiles"><canvas id="ela-src"></canvas><canvas id="ela-out"></canvas></div>
+      </div>
+      <div class="outil">
+        <h3>Spectrogramme</h3>
+        <p>Affiche l'énergie du son par fréquence au fil du temps (graves en bas, aigus en haut).</p>
+        <div class="ctrl">
+          <label>Audio : <input type="file" id="spec-fichier" accept="audio/*,.wav"></label>
+          <button id="spec-piece">Charger aveu.wav</button>
+        </div>
+        <div class="ctrl">
+          <label>Contraste <input type="range" id="spec-c" min="1" max="10" value="5"><span id="spec-c-v">5</span></label>
+        </div>
+        <canvas id="spec-out" width="1000" height="400"></canvas>
+        <p class="etat" id="spec-etat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLEAU DE BORD -->
+  <section id="vue-tableau" class="vue">
+    <h2 class="titre-section">Tableau de bord de la vérification</h2>
+    <div class="jauge"><div id="jauge-barre"></div></div>
+    <p id="tableau-resume"></p>
+    <table id="tableau"><thead><tr><th>Dossier</th><th>Épreuve</th><th>Points</th><th>Statut</th></tr></thead><tbody></tbody></table>
+    <div id="verdict-final" hidden>
+      <div class="tampon">VÉRIFIÉ</div>
+      <p>Bravo : toutes les fausses preuves sont démontées et le faussaire est identifié. L'article peut partir à l'impression.</p>
+    </div>
+    <button id="reinit" class="lien">Réinitialiser ma progression</button>
+  </section>
+</main>
+
+<footer>
+  <p>Vrai ou Faux — CTF de forensic multimédia · projet de <a href="https://github.com/vbenji23">vbenji23</a> · tout est fictif</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/labo.js"></script>
+</body>
+</html>
